@@ -689,7 +689,7 @@ requires-dist = [
     { name = "hvac", specifier = ">=2.3.0" },
     { name = "keyring", specifier = ">=24.3.0" },
     { name = "python-dotenv", specifier = ">=1.1.0" },
-    { name = "requests", specifier = ">=2.32.3" },
+    { name = "requests", specifier = ">=2.33.0" },
     { name = "tabulate", specifier = ">=0.9.0" },
     { name = "websocket-client", specifier = ">=1.8.0" },
 ]
