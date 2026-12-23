@@ -1,5 +1,26 @@
 # CHANGELOG
 
+## Version 0.64.3 (December 2026)
+
+This patch release updates the Mist OpenAPI specification to 2611.1.5 and adds two site Insights helpers.
+
+---
+
+### 1. NEW FEATURES
+
+#### **Site APIs**
+- Added `getSiteInsightCallMetrics()` to retrieve aggregated call metrics for a site, with an optional application filter (for example, Zoom or Teams).
+- Added `getSiteInsightMetricsForSite()` to retrieve site-wide metrics such as `num_clients` and `num_aps`, with support for time ranges, aggregation intervals, and pagination.
+
+---
+
+### 2. DEPENDENCY UPDATES
+
+- Raised the minimum supported Requests version from 2.32.3 to 2.33.0.
+- Updated the locked version of docutils from 0.23 to 0.23.1.
+
+---
+
 ## Version 0.64.2 (November 2026)
 
 This patch release updates the generated API bindings to the latest Mist OpenAPI specification (2611.1.0), adding OAuth2, zone policy, security zone, VTEP, GBP tag, and flow search helpers, along with new filters on existing search and count helpers.
@@ -123,24 +144,24 @@ The `remotePcap()` helpers for EX, SRX, and SSR devices now accept a single `dev
 ```python
 # Before
 ex.remotePcap(
-  apisession,
-  site_id,
-  device_id,
-  ["ge-0/0/0", "ge-0/0/1"],
-  tcpdump_expression="udp",
+    apisession,
+    site_id,
+    device_id,
+    ["ge-0/0/0", "ge-0/0/1"],
+    tcpdump_expression="udp",
 )
 
 # Now
 ex.remotePcap(
-  apisession,
-  site_id,
-  {
-    device_id: {
-      "ge-0/0/0": None,
-      "ge-0/0/1": "port 443",
-    }
-  },
-  tcpdump_expression="udp",
+    apisession,
+    site_id,
+    {
+        device_id: {
+            "ge-0/0/0": None,
+            "ge-0/0/1": "port 443",
+        }
+    },
+    tcpdump_expression="udp",
 )
 ```
 
@@ -406,7 +427,7 @@ ws = mistapi.websockets.sites.DeviceStatsEvents(
     apisession,
     site_ids=["<site_id>"],
     auto_reconnect=True,
-    max_reconnect_backoff=60.0  # Cap backoff at 60 seconds
+    max_reconnect_backoff=60.0,  # Cap backoff at 60 seconds
 )
 ```
 
@@ -418,7 +439,7 @@ ws = mistapi.websockets.sites.DeviceStatsEvents(
     apisession,
     site_ids=["<site_id>"],
     auto_reconnect=True,
-    max_reconnect_attempts=0  # Reconnect indefinitely
+    max_reconnect_attempts=0,  # Reconnect indefinitely
 )
 ```
 
@@ -457,7 +478,7 @@ The `_MistWebsocket` client now supports a `queue_maxsize` parameter to limit th
 ws = mistapi.websockets.sites.DeviceStatsEvents(
     apisession,
     site_ids=["<site_id>"],
-    queue_maxsize=1000  # Limit buffer to 1000 messages
+    queue_maxsize=1000,  # Limit buffer to 1000 messages
 )
 ```
 
@@ -513,7 +534,7 @@ ws = mistapi.websockets.sites.DeviceStatsEvents(
     site_ids=["<site_id>"],
     auto_reconnect=True,
     max_reconnect_attempts=5,
-    reconnect_backoff=2.0
+    reconnect_backoff=2.0,
 )
 ws.connect(run_in_background=True)
 ```
@@ -561,6 +582,7 @@ import asyncio
 import mistapi
 from mistapi.api.v1.sites import devices
 
+
 async def main():
     session = mistapi.APISession(env_file="~/.mist_env")
     session.login()
@@ -568,6 +590,7 @@ async def main():
     # Run sync API call without blocking the event loop
     response = await mistapi.arun(devices.listSiteDevices, session, site_id)
     print(response.data)
+
 
 asyncio.run(main())
 ```
@@ -588,8 +611,10 @@ ex.interactiveShell(apisession, site_id, device_id)
 # Programmatic
 with ex.createShellSession(apisession, site_id, device_id) as session:
     session.send_text("show version\r\n")
-    import time; time.sleep(3)
-    while (data := session.recv(timeout=0.5)):
+    import time
+
+    time.sleep(3)
+    while data := session.recv(timeout=0.5):
         print(data.decode("utf-8", errors="replace"), end="")
 ```
 
@@ -713,10 +738,10 @@ Complete real-time event streaming support with flexible consumption patterns:
 ws = mistapi.websockets.sites.DeviceStatsEvents(apisession, site_ids=["<site_id>"])
 ws.connect(run_in_background=True)
 
-for msg in ws.receive():        # blocks, yields each message as a dict
+for msg in ws.receive():  # blocks, yields each message as a dict
     print(msg)
     if some_condition:
-        ws.disconnect()         # stops the generator cleanly
+        ws.disconnect()  # stops the generator cleanly
 ```
 
 #### **1.2 Device Utilities Module** (`mistapi.device_utils`)
@@ -742,11 +767,15 @@ print(result.ws_data)
 result = ex.retrieveArpTable(apisession, site_id, device_id)
 print(result.ws_data)
 
+
 # With real-time callback
 def handle(msg):
     print("got:", msg)
 
-result = ex.cableTest(apisession, site_id, device_id, port_id="ge-0/0/0", on_message=handle)
+
+result = ex.cableTest(
+    apisession, site_id, device_id, port_id="ge-0/0/0", on_message=handle
+)
 ```
 
 #### **1.3 New API Endpoints**

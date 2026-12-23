@@ -148,6 +148,67 @@ def getSiteInsightMetricsForAP(
     return resp
 
 
+def getSiteInsightCallMetrics(
+    mist_session: _APISession,
+    site_id: str,
+    app: str | None = None,
+    wired: bool | None = None,
+    start: str | None = None,
+    end: str | None = None,
+    duration: str | None = None,
+    interval: str | None = None,
+) -> _APIResponse:
+    """
+    API doc: https://www.juniper.net/documentation/us/en/software/mist/api/http/api/sites/insights/get-site-insight-call-metrics
+
+    PARAMS
+    -----------
+    mistapi.APISession : mist_session
+        mistapi session including authentication and Mist host information
+
+    PATH PARAMS
+    -----------
+    site_id : str
+
+    QUERY PARAMS
+    ------------
+    app : str
+      Only aggregate call data from this app, e.g. `zoom` or `teams`
+    wired : bool
+      Only aggregate call data from wired (`true`) or wireless (`false`) clients. Omit to include both
+    start : str
+      Lower bound of the time range, as an epoch timestamp in seconds or a relative value such as `-1d` or `-1w`
+    end : str
+      Upper bound of the time range, as an epoch timestamp in seconds or a relative value such as `-1d`, `-2h`, or `now`
+    duration : str, default: 1d
+      Time range duration for the query, using relative units such as `10m`, `7d`, or `2w`
+    interval : str
+      Aggregation works by giving a time range plus interval (e.g. 1d, 1h, 10m) where aggregation function would be applied to.
+
+    RETURN
+    -----------
+    mistapi.APIResponse
+        response from the API call
+    """
+
+    uri = f"/api/v1/sites/{site_id}/insights/call-metrics"
+    query_params: dict[str, str] = {}
+    if app:
+        query_params["app"] = str(app)
+    if wired:
+        query_params["wired"] = str(wired)
+    if start:
+        query_params["start"] = str(start)
+    if end:
+        query_params["end"] = str(end)
+    if duration:
+        query_params["duration"] = str(duration)
+    if interval:
+        query_params["interval"] = str(interval)
+    resp = mist_session.mist_get(uri=uri, query=query_params)
+    return resp
+
+
 def getSiteInsightMetricsForClient(
     mist_session: _APISession,
     site_id: str,
@@ -544,6 +605,82 @@ def listSiteRogueClients(
         query_params["duration"] = str(duration)
     if interval:
         query_params["interval"] = str(interval)
+    resp = mist_session.mist_get(uri=uri, query=query_params)
+    return resp
+
+
+def getSiteInsightMetricsForSite(
+    mist_session: _APISession,
+    site_id: str,
+    metrics: str,
+    wired: bool | None = None,
+    device_type: str | None = None,
+    start: str | None = None,
+    end: str | None = None,
+    duration: str | None = None,
+    interval: str | None = None,
+    limit: int | None = None,
+    page: int | None = None,
+) -> _APIResponse:
+    """
+    API doc: https://www.juniper.net/documentation/us/en/software/mist/api/http/api/sites/insights/get-site-insight-metrics-for-site
+
+    PARAMS
+    -----------
+    mistapi.APISession : mist_session
+        mistapi session including authentication and Mist host information
+
+    PATH PARAMS
+    -----------
+    site_id : str
+
+    QUERY PARAMS
+    ------------
+    metrics : str
+      Comma separated Metric names, e.g. `num_clients,num_aps`. See possible values at [List Insight Metrics](/#operations/listInsightMetrics)
+    wired : bool
+      Restrict results to wired clients. When `true`, only the `num_clients` metric is supported
+    device_type : str
+      Comma separated device types to include in the `uptime-bar` metric, from `ap`, `switch`, `gateway`. Defaults to `ap`
+    start : str
+      Lower bound of the time range, as an epoch timestamp in seconds or a relative value such as `-1d` or `-1w`
+    end : str
+      Upper bound of the time range, as an epoch timestamp in seconds or a relative value such as `-1d`, `-2h`, or `now`
+    duration : str, default: 1d
+      Time range duration for the query, using relative units such as `10m`, `7d`, or `2w`
+    interval : str
+      Aggregation works by giving a time range plus interval (e.g. 1d, 1h, 10m) where aggregation function would be applied to.
+    limit : int, default: 100
+      Maximum number of results to return per page
+    page : int, default: 1
+      Select the page number to return when using page-based pagination; starts at `1`
+
+    RETURN
+    -----------
+    mistapi.APIResponse
+        response from the API call
+    """
+
+    uri = f"/api/v1/sites/{site_id}/insights/site/{site_id}/stats"
+    query_params: dict[str, str] = {}
+    if metrics:
+        query_params["metrics"] = str(metrics)
+    if wired:
+        query_params["wired"] = str(wired)
+    if device_type:
+        query_params["device_type"] = str(device_type)
+    if start:
+        query_params["start"] = str(start)
+    if end:
+        query_params["end"] = str(end)
+    if duration:
+        query_params["duration"] = str(duration)
+    if interval:
+        query_params["interval"] = str(interval)
+    if limit:
+        query_params["limit"] = str(limit)
+    if page:
+        query_params["page"] = str(page)
     resp = mist_session.mist_get(uri=uri, query=query_params)
     return resp
 
